@@ -8,7 +8,7 @@ function Cabecalho({
       <div className="topbar-left">
         <button type="button" className="menu-toggle" onClick={aoAbrirMenu} aria-label="Abrir menu">☰</button>
         <div>
-          <div className="eyebrow">PORTFÓLIO ESCOLAR</div>
+          <div className="eyebrow"><span className="eyebrow-sigil">✦</span> PORTFÓLIO ESCOLAR</div>
           <h1>{titulo}</h1>
           {subtitulo && <p>{subtitulo}</p>}
         </div>
@@ -44,7 +44,7 @@ function Cabecalho({
             </>
           ) : (
             <>
-              <span className="badge-visitante">Visitante</span>
+              <span className="badge-visitante">Modo visitante</span>
               <button type="button" className="button button-primary button-small" onClick={aoEntrar}>Entrar</button>
             </>
           )}

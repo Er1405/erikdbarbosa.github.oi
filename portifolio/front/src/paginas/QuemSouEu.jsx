@@ -1,23 +1,28 @@
 import { useState } from 'react';
-import { Painel, Campo, EtiquetaInstituicao } from '../componentes/Comuns.jsx';
+import { Painel, Campo } from '../componentes/Comuns.jsx';
 import CampoImagem from '../componentes/CampoImagem.jsx';
 import { urlImagem } from '../api.js';
-import { normalizar, resumir, idInstituicaoDoConteudo } from '../utilitarios.js';
 
-// Primeira página do site. Mostra a apresentação pessoal (texto + imagem) que vem do banco de dados
-// e, abaixo, as respostas já cadastradas na seção "Quem Sou Eu?" de cada matéria.
-// Qualquer pessoa vê. Só quem está logado vê o formulário para editar.
-function QuemSouEu({ perfil, conteudos, nomeInstituicao, podeEditar, salvando, salvar, aoLer, irParaPagina }) {
+function iniciais(nome = '') {
+  return String(nome)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0].toUpperCase())
+    .join('') || 'PE';
+}
+
+// Página inicial: apresenta o perfil básico do estudante.
+// Os registros da seção "Quem Sou Eu?" ficam exclusivamente dentro da matéria
+// à qual cada conteúdo pertence (tela Disciplina.jsx).
+function QuemSouEu({ perfil, podeEditar, salvando, salvar }) {
   const [editandoAgora, setEditandoAgora] = useState(false);
   const [formulario, setFormulario] = useState({
     nome: '', subtitulo: '', texto: '', imagemArquivo: null, removerImagem: false
   });
 
-  // Sem apresentação cadastrada, quem está logado já vê o formulário aberto.
   const mostrarFormulario = podeEditar && (editandoAgora || !perfil);
-
-  // Respostas das seções chamadas "Quem Sou Eu?" (de qualquer instituição)
-  const respostas = conteudos.filter((item) => normalizar(item.secao?.nome) === 'quem sou eu?');
 
   const abrirEdicao = () => {
     setFormulario({
@@ -40,51 +45,79 @@ function QuemSouEu({ perfil, conteudos, nomeInstituicao, podeEditar, salvando, s
     if (formulario.imagemArquivo) corpo.append('imagem', formulario.imagemArquivo);
     if (formulario.removerImagem) corpo.append('removerImagem', 'true');
 
-    const sucesso = await salvar('/perfil', 'PUT', corpo, 'Apresentação salva!');
+    const sucesso = await salvar('/perfil', 'PUT', corpo, 'Perfil atualizado com sucesso!');
     if (sucesso) setEditandoAgora(false);
   };
 
   return (
-    <div className="quem-page">
-      {/* ----- Destaque: título, apresentação e imagem ----- */}
-      <section className="quem-hero">
-        <div className="quem-hero-texto">
-          <span className="quem-kicker">PORTFÓLIO ESCOLAR</span>
-          <h2 className="quem-titulo">Quem Sou Eu?</h2>
-
-          {perfil ? (
-            <>
-              <p className="quem-nome">{perfil.nome}</p>
-              {perfil.subtitulo && <p className="quem-subtitulo">{perfil.subtitulo}</p>}
-              <div className="quem-texto">{perfil.texto}</div>
-            </>
-          ) : (
-            <p className="quem-vazio">
-              {podeEditar
-                ? 'A apresentação ainda não foi preenchida. Use o formulário abaixo para escrever sobre você.'
-                : 'A apresentação ainda não foi preenchida.'}
-            </p>
-          )}
-
-          {podeEditar && perfil && !mostrarFormulario && (
-            <button type="button" className="button button-accent" onClick={abrirEdicao}>
-              Editar apresentação
-            </button>
-          )}
+    <div className="perfil-page">
+      <section className="perfil-intro">
+        <div className="perfil-intro-copy">
+          <span className="perfil-kicker"><span className="kicker-line" /> PORTFÓLIO ESCOLAR · SESI + SENAI</span>
+          <h2>Seu espaço.<br /><span>Sua trajetória.</span></h2>
+          <p>Um lugar para apresentar você e acompanhar sua jornada de aprendizagem.</p>
         </div>
-
-        {perfil?.imagem && (
-          <div className="quem-foto">
-            <img src={urlImagem(perfil.imagem)} alt={`Foto de ${perfil.nome}`} />
-          </div>
-        )}
+        <div className="perfil-intro-symbol" aria-hidden="true">
+          <span className="symbol-ring symbol-ring-one" />
+          <span className="symbol-ring symbol-ring-two" />
+          <span className="symbol-core">P</span>
+          <span className="symbol-caption">PORTFÓLIO</span>
+        </div>
       </section>
 
-      {/* ----- Formulário (somente para quem está logado) ----- */}
+      {perfil ? (
+        <section className="perfil-card">
+          <div className="perfil-card-accent" aria-hidden="true" />
+          <div className="perfil-avatar-wrap">
+            {perfil.imagem ? (
+              <img className="perfil-avatar-image" src={urlImagem(perfil.imagem)} alt={`Foto de ${perfil.nome}`} />
+            ) : (
+              <div className="perfil-avatar-fallback" aria-label={`Iniciais de ${perfil.nome}`}>
+                {iniciais(perfil.nome)}
+              </div>
+            )}
+            <span className="perfil-avatar-status" title="Perfil do portfólio" />
+          </div>
+
+          <div className="perfil-card-content">
+            <span className="perfil-section-label">PERFIL DO ESTUDANTE</span>
+            <h3>{perfil.nome}</h3>
+            {perfil.subtitulo && <p className="perfil-subtitulo">{perfil.subtitulo}</p>}
+            <div className="perfil-description">{perfil.texto}</div>
+            {podeEditar && (
+              <button type="button" className="button button-accent perfil-edit-button" onClick={abrirEdicao}>
+                <span aria-hidden="true">✎</span> Editar perfil
+              </button>
+            )}
+          </div>
+
+          <div className="perfil-card-side" aria-hidden="true">
+            <span className="perfil-side-mark">呪</span>
+            <span className="perfil-side-caption">JORNADA<br />ACADÊMICA</span>
+          </div>
+        </section>
+      ) : (
+        <section className="perfil-empty">
+          <div className="perfil-empty-icon" aria-hidden="true">✦</div>
+          <div>
+            <span className="perfil-section-label">SEU PERFIL</span>
+            <h3>Apresente sua trajetória</h3>
+            <p>
+              {podeEditar
+                ? 'Adicione seu nome, uma breve descrição e uma foto para personalizar a página inicial.'
+                : 'Este perfil ainda não foi preenchido.'}
+            </p>
+          </div>
+          {podeEditar && !mostrarFormulario && (
+            <button type="button" className="button button-primary" onClick={abrirEdicao}>Criar perfil</button>
+          )}
+        </section>
+      )}
+
       {mostrarFormulario && (
         <Painel
-          titulo={perfil ? 'Editar apresentação' : 'Preencher apresentação'}
-          descricao="Este texto e esta imagem aparecem na primeira página do site, para qualquer visitante."
+          titulo={perfil ? 'Editar perfil' : 'Criar perfil'}
+          descricao="As informações abaixo aparecem na página inicial do portfólio."
         >
           <form className="form-stack" onSubmit={enviar}>
             <Campo rotulo="Nome">
@@ -98,22 +131,22 @@ function QuemSouEu({ perfil, conteudos, nomeInstituicao, podeEditar, salvando, s
               />
             </Campo>
 
-            <Campo rotulo="Subtítulo (opcional)">
+            <Campo rotulo="Descrição breve (opcional)">
               <input
                 maxLength="150"
                 value={formulario.subtitulo}
                 onChange={(evento) => setFormulario({ ...formulario, subtitulo: evento.target.value })}
-                placeholder="Uma frase curta sobre você"
+                placeholder="Ex.: estudante, curso, turma ou uma frase sobre você"
               />
             </Campo>
 
-            <Campo rotulo="Apresentação">
+            <Campo rotulo="Sobre você">
               <textarea
                 required
-                rows="8"
+                rows="6"
                 value={formulario.texto}
                 onChange={(evento) => setFormulario({ ...formulario, texto: evento.target.value })}
-                placeholder="Escreva aqui a sua apresentação..."
+                placeholder="Escreva uma breve apresentação..."
               />
             </Campo>
 
@@ -126,7 +159,7 @@ function QuemSouEu({ perfil, conteudos, nomeInstituicao, podeEditar, salvando, s
 
             <div className="form-actions">
               <button className="button button-primary" type="submit" disabled={salvando}>
-                {salvando ? 'Salvando...' : 'Salvar apresentação'}
+                {salvando ? 'Salvando...' : 'Salvar perfil'}
               </button>
               {perfil && (
                 <button className="button button-quiet" type="button" onClick={() => setEditandoAgora(false)}>
@@ -138,35 +171,10 @@ function QuemSouEu({ perfil, conteudos, nomeInstituicao, podeEditar, salvando, s
         </Painel>
       )}
 
-      {/* ----- Respostas da seção "Quem Sou Eu?" já cadastradas nas matérias ----- */}
-      {(respostas.length > 0 || podeEditar) && (
-        <section className="quem-respostas">
-          <h3>Respostas da seção “Quem Sou Eu?”</h3>
-
-          {respostas.length > 0 ? (
-            <div className="answer-grid">
-              {respostas.map((item) => (
-                <article className="answer-card" key={item.id}>
-                  {item.imagem && <img className="answer-image" src={urlImagem(item.imagem)} alt="" loading="lazy" />}
-                  <div className="answer-body">
-                    <EtiquetaInstituicao nome={nomeInstituicao(idInstituicaoDoConteudo(item))} />
-                    <h4>{item.titulo}</h4>
-                    <small>{item.materia?.nome}</small>
-                    <p>{resumir(item.texto)}</p>
-                    <button type="button" className="text-action" onClick={() => aoLer(item)}>Ler resposta completa</button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="helper-text">
-              Ainda não há respostas nesta seção. Cadastre em{' '}
-              <button type="button" className="link-button" onClick={() => irParaPagina('conteudos')}>Conteúdos</button>,
-              escolhendo uma matéria e a seção “Quem Sou Eu?”.
-            </p>
-          )}
-        </section>
-      )}
+      <div className="perfil-note">
+        <span aria-hidden="true">✧</span>
+        <p>Os trabalhos e as respostas de <strong>“Quem Sou Eu?”</strong> ficam organizados dentro de cada matéria, sem misturar conteúdos de disciplinas diferentes.</p>
+      </div>
     </div>
   );
 }

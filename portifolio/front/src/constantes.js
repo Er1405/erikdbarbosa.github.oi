@@ -16,7 +16,7 @@ export const FORMATOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Título e subtítulo mostrados no topo de cada tela.
 export const PAGINAS = {
-  quemSouEu: { titulo: 'Quem Sou Eu?', subtitulo: '' },
+  quemSouEu: { titulo: 'Meu perfil', subtitulo: 'Apresentação pessoal' },
   disciplinas: { titulo: 'Matérias', subtitulo: '' },
   instituicoes: { titulo: 'Instituições', subtitulo: '' },
   materias: { titulo: 'Gerenciar matérias', subtitulo: '' },

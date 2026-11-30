@@ -1,3 +1,4 @@
+
 import multer from 'multer';
 import {
     FORMATOS_ACEITOS,
@@ -66,6 +67,7 @@ export const receberImagem = (req, res, next) => {
 
         const arquivosImagens = req.files?.imagens || [];
         const arquivoUnico = req.files?.imagem?.[0] || null;
+
         const todosArquivos = [
             ...arquivosImagens,
             ...(arquivoUnico ? [arquivoUnico] : [])
@@ -80,14 +82,16 @@ export const receberImagem = (req, res, next) => {
                 }
             }
 
-            // Envia os arquivos para o Cloudinary.
             for (const arquivo of todosArquivos) {
-                const resultado = await enviarImagem(arquivo.buffer);
+                const resultado = await enviarImagem(
+                    arquivo.buffer,
+                    arquivo.mimetype
+                );
 
-                // Mantém compatibilidade com os controllers atuais.
-                arquivo.filename = resultado.secure_url;
-                arquivo.path = resultado.secure_url;
-                arquivo.cloudinaryPublicId = resultado.public_id;
+                arquivo.filename = resultado.url;
+                arquivo.path = resultado.url;
+                arquivo.supabaseObjectPath = resultado.storagePath;
+                arquivo.localFileName = resultado.localFileName;
             }
 
             if (arquivoUnico) req.file = arquivoUnico;

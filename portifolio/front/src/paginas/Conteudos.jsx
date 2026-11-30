@@ -78,8 +78,8 @@ function Conteudos({
   const secoesDaMateria = materiaEscolhida
     ? secoes.filter(
         (item) =>
-          Number(item.instituicaoId) ===
-          Number(materiaEscolhida.instituicaoId)
+          Number(item.instituicaoId) === Number(materiaEscolhida.instituicaoId) &&
+          !String(item.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().startsWith('quem sou eu')
       )
     : [];
 
@@ -178,7 +178,7 @@ function Conteudos({
       {podeEditar && (
         <Painel
           titulo={editando ? 'Editar conteúdo' : 'Novo conteúdo'}
-          descricao="Registre a resposta da atividade em texto."
+          descricao="Registre atividades gerais. A seção “Quem Sou Eu?” é organizada diretamente dentro da matéria correspondente."
         >
           <form className="form-stack" onSubmit={enviar}>
             <Campo rotulo="Título">

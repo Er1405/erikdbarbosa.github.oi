@@ -27,7 +27,7 @@ async function buscarDados() {
     pedirApi('/secoes'),
     pedirApi('/conteudos'),
     pedirApi('/bimestres'),
-    pedirApi('/perfil') // apresentação da página "Quem Sou Eu?" (null se ainda não foi preenchida)
+    pedirApi('/perfil') // dados do cartão de perfil inicial (null se ainda não foi preenchido)
   ]);
   return { instituicoes, materias, secoes, conteudos, bimestres, perfil };
 }
@@ -38,7 +38,7 @@ function App() {
   const { usuario, estaLogado, ehAdmin, sessaoExpirada, fecharAvisoExpirada, sair } = useAuth();
 
   const [dados, setDados] = useState(DADOS_VAZIOS);
-  // A primeira página do site é sempre "Quem Sou Eu?"
+  // A primeira página do site é sempre o perfil do estudante.
   const lerHash = () => {
     const m = window.location.hash.match(/^#\/materia\/(\d+)$/);
     return m ? Number(m[1]) : null;
@@ -118,6 +118,8 @@ function App() {
 
   // Conteúdos da instituição escolhida, dos mais recentes para os mais antigos
   const conteudosFiltrados = dados.conteudos
+    // A seção "Quem Sou Eu?" é exibida e gerenciada dentro da matéria correspondente.
+    .filter((item) => !normalizar(item.secao?.nome).startsWith('quem sou eu'))
     .filter((item) => naInstituicaoFiltrada(idInstituicaoDoConteudo(item)))
     .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
 
@@ -265,7 +267,7 @@ function App() {
     setMenuAberto(false);
   };
 
-  // A tela de usuários só existe para administradores (quem sai da conta volta para "Quem Sou Eu?")
+  // A tela de usuários só existe para administradores (quem sai da conta volta para o perfil).
   const pagina = paginaEscolhida === 'usuarios' && !ehAdmin ? 'quemSouEu' : paginaEscolhida;
   const materiaDaPagina = dados.materias.find((m) => Number(m.id) === Number(materiaAtiva));
   const instituicaoDaMateria = dados.instituicoes.find((i) => Number(i.id) === Number(materiaDaPagina?.instituicaoId));
@@ -331,13 +333,9 @@ function App() {
               {pagina === 'quemSouEu' && (
                 <QuemSouEu
                   perfil={dados.perfil}
-                  conteudos={dados.conteudos}
-                  nomeInstituicao={nomeInstituicao}
                   podeEditar={estaLogado}
                   salvando={salvando}
                   salvar={salvar}
-                  aoLer={setConteudoLido}
-                  irParaPagina={escolherPagina}
                 />
               )}
               {pagina === 'disciplinas' && (

@@ -22,10 +22,15 @@ function Bloco({ titulo, resumo, aberto, aoAlternar, children }) {
 }
 
 // Uma categoria (seção) dentro de um período, com os registros cadastrados (se houver).
-function Categoria({ secao, registros, podeEditar, podeAdicionar, aoLer, aoAdicionar, aoEditar, aoExcluir }) {
+function Categoria({ secao, registros, materiaNome, podeEditar, podeAdicionar, aoLer, aoAdicionar, aoEditar, aoExcluir }) {
+  const nomeNormalizado = String(secao.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ehQuemSouEu = nomeNormalizado.includes('quem sou eu');
+
   return (
-    <article className={`cat-card ${registros.length ? '' : 'vazio'}`}>
+    <article className={`cat-card ${registros.length ? '' : 'vazio'} ${ehQuemSouEu ? 'cat-card-quem' : ''}`}>
+      {ehQuemSouEu && <span className="cat-section-kicker">SEÇÃO DESTA MATÉRIA</span>}
       <h4>{secao.nome}</h4>
+      {ehQuemSouEu && <p className="cat-section-note">Este espaço reúne somente os registros vinculados à matéria {materiaNome}.</p>}
       {registros.length === 0 ? (
         <>
           <p className="cat-vazio">Nenhum registro cadastrado.</p>
@@ -93,6 +98,7 @@ function Disciplina({ materia, instituicao, secoes, bimestres, conteudos, podeEd
             key={secao.id}
             secao={secao}
             registros={registrosDe(secao, bimestre?.id)}
+            materiaNome={materia.nome}
             podeEditar={podeEditar}
             podeAdicionar={secao.tipo === 'anual' || Boolean(bimestre)}
             aoLer={aoLer}

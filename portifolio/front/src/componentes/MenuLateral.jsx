@@ -2,7 +2,7 @@ import { iconeDaMateria } from '../constantes.js';
 
 // Menu lateral. Em telas pequenas ele vira uma gaveta que abre com o botão ☰.
 const ITENS = [
-  { chave: 'quemSouEu', icone: '★', texto: 'Quem Sou Eu?' },
+  { chave: 'quemSouEu', icone: '✦', texto: 'Meu perfil' },
   { chave: 'disciplinas', icone: '▦', texto: 'Todas as matérias' }
 ];
 const ITENS_GESTAO = [
@@ -32,8 +32,8 @@ function MenuLateral({ pagina, aoEscolher, aberto, aoFechar, estaLogado, ehAdmin
       <div className={`menu-fundo ${aberto ? 'aberto' : ''}`} onClick={aoFechar} />
       <aside className={`sidebar ${aberto ? 'aberto' : ''}`}>
         <div className="brand">
-          <div className="brand-mark">P</div>
-          <div><strong>Portfólio Escolar</strong><span>SESI e SENAI</span></div>
+          <div className="brand-mark">P<span>✦</span></div>
+          <div><strong>Portfólio Escolar</strong><span>Arquivo acadêmico · SESI + SENAI</span></div>
         </div>
 
         <nav className="main-nav" aria-label="Menu principal">
