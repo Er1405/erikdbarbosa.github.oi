@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/((?!uploads|api).*)", "destination": "/index.html" }]
+}
