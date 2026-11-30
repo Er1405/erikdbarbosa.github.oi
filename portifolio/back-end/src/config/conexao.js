@@ -1,7 +1,7 @@
-
 import { Sequelize } from 'sequelize';
 import mysql2 from 'mysql2';
 import dotenv from 'dotenv';
+import { readFileSync } from 'node:fs';
 
 const emTeste = process.env.NODE_ENV === 'test';
 
@@ -26,7 +26,9 @@ export const conexao = emTeste
             dialectModule: mysql2,
             dialectOptions: {
                 ssl: {
-                    minVersion: 'TLSv1.2',
+                    ca: readFileSync(
+                        new URL('../../certs/ca.pem', import.meta.url)
+                    ),
                     rejectUnauthorized: true
                 }
             },
