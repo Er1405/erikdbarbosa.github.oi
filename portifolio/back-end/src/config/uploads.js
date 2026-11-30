@@ -64,12 +64,14 @@ export function ehImagemDeVerdade(arquivo) {
 }
 
 export async function enviarImagem(buffer) {
-    if (!process.env.CLOUDINARY_CLOUD_NAME ||
-        !process.env.CLOUDINARY_API_KEY ||
-        !process.env.CLOUDINARY_API_SECRET) {
-        throw new Error('Cloudinary não está configurado nas variáveis de ambiente.');
-    }
-
+  if (
+    !process.env.CLOUDINARY_URL &&
+    (!process.env.CLOUDINARY_CLOUD_NAME ||
+     !process.env.CLOUDINARY_API_KEY ||
+     !process.env.CLOUDINARY_API_SECRET)
+) {
+    throw new Error('Cloudinary não está configurado nas variáveis de ambiente.');
+}
     return new Promise((resolve, reject) => {
         const publicId = `portfolio-escolar/${crypto.randomUUID()}`;
 
