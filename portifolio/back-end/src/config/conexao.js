@@ -3,6 +3,7 @@ import mysql2 from 'mysql2';
 import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
 
+
 const emTeste = process.env.NODE_ENV === 'test';
 
 if (!emTeste) {
